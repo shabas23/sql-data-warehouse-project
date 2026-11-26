@@ -1,7 +1,8 @@
 /*
 ===============================================================================
 Stored Procedure: Load Silver Layer (Bronze -> Silver)
-===============================================================================Script Purpose:
+===============================================================================
+Script Purpose:
     This stored procedure performs the ETL (Extract, Transform, Load) process to 
     populate the 'silver' schema tables from the 'bronze' schema.
 	Actions Performed:
@@ -16,6 +17,7 @@ Usage Example:
     EXEC Silver.load_silver;
 ===============================================================================
 */
+
 
 CREATE OR ALTER PROCEDURE silver.load_silver AS
 BEGIN
@@ -102,7 +104,7 @@ BEGIN
 			END AS prd_line, -- Map product line codes to descriptive values
 			CAST(prd_start_dt AS DATE) AS prd_start_dt,
 			CAST(
-				LEAD(prd_start_dt) OVER (PARTITION BY prd_key ORDER BY prd_start_dt) - 1 
+				DATEADD(day,-1,LEAD(prd_start_dt) OVER (PARTITION BY prd_key ORDER BY prd_start_dt))
 				AS DATE
 			) AS prd_end_dt -- Calculate end date as one day before the next start date
 		FROM bronze.crm_prd_info;
@@ -250,3 +252,5 @@ BEGIN
 		PRINT '=========================================='
 	END CATCH
 END
+
+EXEC Silver.load_silver;
